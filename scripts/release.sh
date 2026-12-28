@@ -23,7 +23,9 @@ mkdir "$WORK/root"
 cp -R "$APP" "$WORK/root/"
 pkgbuild --analyze --root "$WORK/root" "$WORK/component.plist" >/dev/null
 # Without this the installer would update a copy of the app found anywhere else on the disk.
-/usr/libexec/PlistBuddy -c "Set :0:BundleIsRelocatable false" "$WORK/component.plist"
+# Newer versions of pkgbuild leave the key out of the list, so add it when there is nothing to set.
+/usr/libexec/PlistBuddy -c "Set :0:BundleIsRelocatable false" "$WORK/component.plist" 2>/dev/null \
+    || /usr/libexec/PlistBuddy -c "Add :0:BundleIsRelocatable bool false" "$WORK/component.plist"
 pkgbuild --root "$WORK/root" --component-plist "$WORK/component.plist" \
     --identifier local.focusplus.pkg --version "$VERSION" --install-location /Applications \
     --scripts scripts/pkg "$WORK/app.pkg" >/dev/null
