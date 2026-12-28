@@ -131,6 +131,22 @@ final class TimerEngineTests: XCTestCase {
         XCTAssertEqual(settings.breakOptions, [5, 10, 15, 30, 60])
     }
 
+    func testShortSessionAfterABreakEnds() {
+        engine.startBreak(minutes: 10)
+        advance(minutes: 10)
+        XCTAssertEqual(engine.runState, .finished)
+
+        engine.startFocus(minutes: 5)
+        XCTAssertEqual(engine.phase, .focus)
+        XCTAssertEqual(engine.remaining, 5 * 60, accuracy: 0.01)
+        XCTAssertEqual(ledger.breaks(on: clock).map(\.minutes), [10])
+
+        advance(minutes: 5)
+        engine.startBreak(minutes: 5)
+        XCTAssertEqual(ledger.entries.map(\.minutes), [5])
+        XCTAssertEqual(engine.remaining, 5 * 60, accuracy: 0.01)
+    }
+
     func testBreaksAreRecordedAndFeedWellbeing() {
         engine.startFocus(minutes: 60); advance(minutes: 60)
         XCTAssertEqual(engine.session?.baseMinutes, 60)

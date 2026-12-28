@@ -81,11 +81,15 @@ struct ChoiceView: View {
             header(symbol: "cup.and.saucer.fill", color: Palette.rest, title: "Break is over",
                    subtitle: "\(engine.breakName) · \(Format.duration(minutes: engine.liveBreakMinutes)) rested")
 
-            // One way forward: the usual session. Another length is a click away in the main window.
+            // The usual session comes first, then other lengths for easing back in, then more rest.
             Button { engine.startFocus() } label: {
                 Label("Start \(settings.focusMinutes) min focus", systemImage: "play.fill")
             }
             .buttonStyle(TallButtonStyle(tint: Palette.start, height: 54))
+
+            group("Or focus for") {
+                ExtendButtons(options: settings.startOptions, adds: false, prominent: true) { engine.startFocus(minutes: $0) }
+            }
 
             group("Need a little more rest?") {
                 BreakButtons(options: settings.breakOptions, adds: true, prominent: true) { engine.extend(minutes: $0) }
